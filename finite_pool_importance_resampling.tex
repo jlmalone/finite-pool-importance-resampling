@@ -1,0 +1,683 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\lr}{\le_{\mathrm{lr}}}
+\newcommand{\1}{\mathbf 1}
+
+\title{Monotone Likelihood-Ratio and Total-Variation Improvement in\\
+Sampling-Importance Resampling}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let \(Q\) be a proposal distribution and let the target distribution have
+Radon--Nikodym derivative proportional to a strictly positive, integrable
+weight \(w\). From \(n\) independent candidates drawn from \(Q\), select one
+with probability proportional to its weight, and denote the selected marginal
+by \(Q_n\). We prove that the selected-weight distribution is increasing in
+\(n\) in monotone likelihood-ratio order and is bounded above in that order by
+the target weight distribution. Equivalently, the finite-pool selection kernel
+is totally positive of order two in pool size and importance weight. It follows
+that the total-variation distance from \(Q_n\) to the target decreases strictly
+at every pool size whenever the weight is nonconstant, and converges to zero
+without boundedness or higher-moment assumptions. The ordering gives exact
+finite-sample sign and monotonicity results for self-normalized
+importance-sampling bias when the conditional mean of the integrand is
+monotone in the weight. We also give an exact leave-one-out identity and
+extend the result to random pool sizes ordered in monotone likelihood ratio.
+\end{abstract}
+
+\noindent\textbf{Keywords.}
+Sampling-importance resampling; self-normalized importance sampling; total
+positivity; monotone likelihood ratio; total variation; size-biased sampling.
+
+\section{Introduction}
+
+Sampling-importance resampling (SIR) converts weighted candidates into
+approximately unweighted draws. Given independent proposals
+\(X_1,\ldots,X_n\) and importance weights \(w(X_i)\), a candidate is selected
+with probability proportional to its weight. The selected draw is not exactly
+target-distributed at finite \(n\), but it converges to the target as the
+candidate pool grows.
+
+Finite-sample analyses typically provide pointwise expansions, absolute bias
+bounds, moment bounds, or asymptotic rates. These results do not answer a more
+elementary question: does every increase in pool size move the selected
+marginal closer to the target in a genuine probability order?
+
+This paper gives an affirmative answer in two strong senses. The selected
+importance weight increases with pool size in monotone likelihood-ratio order.
+The likelihood-ratio chain ends at the target weight distribution. Moreover,
+the full selected-candidate marginal approaches the target with strictly
+decreasing total-variation distance whenever the weight is nonconstant.
+
+The result rests on the exact kernel
+\[
+K(n,s)=ns\E\left[(s+S_{n-1})^{-1}\right],
+\]
+where \(S_{n-1}\) is the sum of \(n-1\) independent proposal weights. A
+Laplace-transform representation shows that \(K\) is totally positive of order
+two in \((n,s)\). The same structure yields consequences for
+self-normalized importance sampling (SNIS), random computational budgets, and
+finite-population leave-one-out comparisons.
+
+The contribution is deliberately narrower than generic improvement with
+sample size. Importance-weighted variational inference already identifies the
+same selected marginal and relates larger sample collections to variational
+objectives \cite{CremerMorrisDuvenaud2017,DomkeSheldon2018}. The claim here is
+the exact likelihood-ratio chain, its TP2 representation, and strict
+finite-sample total-variation contraction.
+
+\section{Setup and stochastic orders}
+
+Let \((\mathsf X,\mathcal X)\) be a measurable space, \(Q\) a probability
+measure, and \(w:\mathsf X\to(0,\infty)\) measurable with
+\[
+\mu:=\int w\,dQ<\infty.
+\]
+Define the target probability measure
+\begin{equation}\label{eq:target}
+\Pi(dx)=\frac{w(x)}{\mu}Q(dx).
+\end{equation}
+
+For \(n\ge1\), draw \(X_1,\ldots,X_n\) independently from \(Q\). Conditional
+on the candidates, choose \(I_n\in\{1,\ldots,n\}\) with
+\begin{equation}\label{eq:selection}
+\Pp(I_n=i\mid X_1,\ldots,X_n)
+=\frac{w(X_i)}{\sum_{j=1}^n w(X_j)}.
+\end{equation}
+Let \(Z_n=X_{I_n}\) and \(Q_n=\mathcal L(Z_n)\).
+
+Write \(W=w(X)\) for \(X\sim Q\), let \(F=\mathcal L(W)\), and let
+\(G_n=\mathcal L(w(Z_n))\). Under the target, the weight distribution is the
+size-biased law
+\begin{equation}\label{eq:sizebiased}
+G_\Pi(ds)=\frac{s}{\mu}F(ds).
+\end{equation}
+
+Let \(W_1,W_2,\ldots\) be independent with law \(F\), and put
+\[
+S_k=\sum_{j=1}^k W_j,
+\qquad S_0=0,
+\qquad
+a_k(s)=\E\left[\frac1{s+S_k}\right],\quad s>0.
+\]
+
+\begin{definition}[Likelihood-ratio order]
+If probability measures \(P\) and \(R\) on \((0,\infty)\) have densities
+\(p\) and \(r\) with respect to a common measure, write \(P\lr R\) when
+\(r/p\) is nondecreasing on their common support.
+\end{definition}
+
+\begin{definition}[Total positivity of order two]
+A nonnegative kernel \(K(n,s)\) on the positive integers times
+\((0,\infty)\) is TP2 when
+\[
+K(n,s)K(m,t)\ge K(n,t)K(m,s)
+\]
+for every \(n<m\) and \(s<t\).
+\end{definition}
+
+Likelihood-ratio order implies usual stochastic order
+\cite{ShakedShanthikumar2007}. TP2 is equivalent to monotonicity in \(s\) of
+\(K(m,s)/K(n,s)\) for \(m>n\), wherever the ratio is defined
+\cite{Karlin1968}.
+
+\section{Exact finite-pool law and TP2 ordering}
+
+\begin{proposition}[Exact selected marginal]\label{prop:density}
+For every \(n\ge1\),
+\begin{align}
+\frac{dQ_n}{dQ}(x)
+&=n w(x)a_{n-1}(w(x)),\label{eq:qnq}\\
+\frac{dG_n}{dF}(s)
+&=K(n,s):=ns a_{n-1}(s).\label{eq:kernel}
+\end{align}
+Moreover, if
+\[
+\phi(t)=\E[e^{-tW}],\qquad t\ge0,
+\]
+then
+\begin{equation}\label{eq:laplace-ak}
+a_k(s)=\int_0^\infty e^{-st}\phi(t)^k\,dt.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For \(A\in\mathcal X\), exchangeability and \eqref{eq:selection} give
+\begin{align*}
+Q_n(A)
+&=\E\left[\sum_{i=1}^n
+\1_A(X_i)\frac{w(X_i)}{\sum_{j=1}^n w(X_j)}\right]\\
+&=n\E\left[\1_A(X_1)
+\frac{W_1}{W_1+S_{n-1}}\right].
+\end{align*}
+Conditioning on \(X_1\) proves \eqref{eq:qnq}; pushing forward by \(w\)
+proves \eqref{eq:kernel}. Finally,
+\(y^{-1}=\int_0^\infty e^{-ty}\,dt\), and Tonelli's theorem gives
+\[
+a_k(s)
+=\int_0^\infty e^{-st}\E[e^{-tS_k}]\,dt
+=\int_0^\infty e^{-st}\phi(t)^k\,dt.
+\]
+\end{proof}
+
+\begin{theorem}[Finite-pool likelihood-ratio chain]\label{thm:lr}
+The kernel \(K\) in \eqref{eq:kernel} is TP2. Consequently,
+\begin{equation}\label{eq:lrchain}
+G_1\lr G_2\lr\cdots\lr G_n\lr G_{n+1}\lr\cdots\lr G_\Pi.
+\end{equation}
+If \(F\) is not concentrated at one point, each consecutive order and each
+comparison with \(G_\Pi\) is strict on the support of \(F\).
+\end{theorem}
+
+\begin{proof}
+It is enough to show that \(K(n+1,s)/K(n,s)\) is nondecreasing in \(s\).
+By \eqref{eq:kernel},
+\begin{equation}\label{eq:consecutive-ratio}
+\frac{K(n+1,s)}{K(n,s)}
+=\frac{n+1}{n}\frac{a_n(s)}{a_{n-1}(s)}.
+\end{equation}
+
+For \(s>0\), define a probability measure on \((0,\infty)\) by
+\begin{equation}\label{eq:nu}
+\nu_{n,s}(dt)
+=\frac{e^{-st}\phi(t)^{n-1}}{a_{n-1}(s)}\,dt.
+\end{equation}
+Then
+\[
+\frac{a_n(s)}{a_{n-1}(s)}
+=\int\phi(t)\,\nu_{n,s}(dt).
+\]
+Differentiating under the integral is valid because \(s>0\) supplies
+exponential damping. If \(T\sim\nu_{n,s}\), the derivative is
+\begin{equation}\label{eq:covderivative}
+\frac{d}{ds}\frac{a_n(s)}{a_{n-1}(s)}
+=-\operatorname{Cov}_{\nu_{n,s}}(T,\phi(T)).
+\end{equation}
+For independent \(T,T'\sim\nu_{n,s}\),
+\[
+2\operatorname{Cov}(T,\phi(T))
+=\E[(T-T')(\phi(T)-\phi(T'))]\le0,
+\]
+because the Laplace transform \(\phi\) is decreasing. Hence
+\(a_n/a_{n-1}\) is nondecreasing, proving TP2 and all consecutive orders.
+Multiplying consecutive likelihood ratios proves the order for arbitrary
+pool sizes.
+
+For the endpoint, \eqref{eq:sizebiased} and \eqref{eq:kernel} give
+\begin{equation}\label{eq:endpoint-ratio}
+\frac{dG_\Pi/dF}{dG_n/dF}(s)
+=\frac1{n\mu a_{n-1}(s)}.
+\end{equation}
+The function \(a_{n-1}\) is strictly decreasing, so this ratio is increasing.
+Finally, \(W>0\) almost surely makes \(\phi\) strictly decreasing, and
+\(\nu_{n,s}\) is nondegenerate. Thus \eqref{eq:covderivative} is strictly
+positive as a function of \(s\). If the support of \(F\) contains at least two
+points, the likelihood ratios are not constant on that support.
+\end{proof}
+
+\begin{corollary}[Monotone selected-weight expectations]
+\label{cor:expectations}
+For every bounded nondecreasing \(g:(0,\infty)\to\mathbb R\),
+\[
+\E[g(w(Z_1))]\le\E[g(w(Z_2))]\le\cdots
+\le\int g(w(x))\Pi(dx).
+\]
+For nonincreasing \(g\), the inequalities reverse.
+\end{corollary}
+
+\begin{proof}
+Likelihood-ratio order implies usual stochastic order, which orders the
+expectations of bounded nondecreasing functions.
+\end{proof}
+
+\section{Strict total-variation contraction}
+
+Use the convention
+\[
+\lVert P-R\rVert_\TV=\sup_A|P(A)-R(A)|
+=\frac12\int\left|\frac{dP}{d\lambda}
+-\frac{dR}{d\lambda}\right|d\lambda.
+\]
+
+\begin{theorem}[Exact total-variation improvement]\label{thm:tv}
+For every \(n\ge1\),
+\begin{equation}\label{eq:tvmonotone}
+\lVert Q_{n+1}-\Pi\rVert_\TV
+\le \lVert Q_n-\Pi\rVert_\TV.
+\end{equation}
+If \(W\) is nonconstant, the inequality is strict for every \(n\). Moreover,
+\begin{equation}\label{eq:tvlimit}
+\lim_{n\to\infty}\lVert Q_n-\Pi\rVert_\TV=0.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+From \eqref{eq:target} and \eqref{eq:qnq},
+\begin{equation}\label{eq:ell}
+\ell_n(x):=\frac{dQ_n}{d\Pi}(x)
+=n\mu a_{n-1}(w(x)).
+\end{equation}
+Thus \(\ell_n\) is decreasing as a function of the weight. Let
+\[
+B_n=\{x:\ell_n(x)\ge1\}.
+\]
+This is a lower-weight set and a positive Hahn set for \(Q_n-\Pi\), so
+\begin{equation}\label{eq:tvhahn}
+\lVert Q_n-\Pi\rVert_\TV=Q_n(B_n)-\Pi(B_n).
+\end{equation}
+
+By \cref{thm:lr}, \(G_n\) is stochastically below \(G_{n+1}\). Therefore
+\(Q_n(B)\ge Q_{n+1}(B)\) for every lower-weight set \(B\). Taking
+\(B=B_{n+1}\),
+\begin{align*}
+\lVert Q_{n+1}-\Pi\rVert_\TV
+&=Q_{n+1}(B_{n+1})-\Pi(B_{n+1})\\
+&\le Q_n(B_{n+1})-\Pi(B_{n+1})\\
+&\le\lVert Q_n-\Pi\rVert_\TV.
+\end{align*}
+
+Suppose now that \(W\) is nonconstant. Because \(\ell_{n+1}\) is strictly
+decreasing in \(w\) and integrates to one under \(\Pi\), both \(B_{n+1}\) and
+its complement have positive mass. The ratio \(dQ_{n+1}/dQ_n\) is strictly
+increasing in \(w\) by \cref{thm:lr}. Its conditional mean on the lower set
+\(B_{n+1}\) is therefore strictly below its conditional mean on the
+complement. Since its unconditional \(Q_n\)-mean is one, its conditional mean
+on \(B_{n+1}\) is strictly below one. Hence
+\[
+Q_{n+1}(B_{n+1})<Q_n(B_{n+1}),
+\]
+which proves strictness.
+
+For convergence, fix \(s>0\). Changing variables \(u=nt\) in
+\eqref{eq:laplace-ak} gives
+\begin{equation}\label{eq:scaledlaplace}
+n a_{n-1}(s)
+=\int_0^\infty e^{-su/n}\phi(u/n)^{n-1}\,du.
+\end{equation}
+The finite first moment implies
+\[
+\phi(t)=1-\mu t+o(t),\qquad t\downarrow0.
+\]
+Choose \(\delta>0\) so that
+\(\phi(t)\le e^{-\mu t/2}\) for \(0\le t\le\delta\). For \(n\ge2\), the
+integrand in \eqref{eq:scaledlaplace}, restricted to \(u\le n\delta\), is
+bounded by \(e^{-\mu u/4}\). It converges pointwise to \(e^{-\mu u}\).
+The remaining tail satisfies
+\begin{align*}
+n\int_\delta^\infty e^{-st}\phi(t)^{n-1}\,dt
+&\le n\phi(\delta)^{n-2}
+\int_\delta^\infty e^{-st}\phi(t)\,dt\\
+&\le \frac{n}{s}\phi(\delta)^{n-2}\longrightarrow0.
+\end{align*}
+Dominated convergence on the first region therefore yields
+\[
+n a_{n-1}(s)\longrightarrow\int_0^\infty e^{-\mu u}\,du
+=\frac1\mu.
+\]
+By \eqref{eq:ell}, \(\ell_n(x)\to1\) for \(\Pi\)-almost every \(x\). Each
+\(\ell_n\) is a probability density relative to \(\Pi\), so Scheff\'e's lemma
+gives \eqref{eq:tvlimit}.
+\end{proof}
+
+\begin{remark}
+The convergence proof uses no second moment and no upper or lower deterministic
+bound on \(W\). A universal numerical rate cannot be extracted from these
+assumptions alone.
+\end{remark}
+
+\section{Consequences for self-normalized importance sampling}
+
+For bounded measurable \(f:\mathsf X\to\mathbb R\), define
+\begin{equation}\label{eq:snis}
+\widehat\Pi_n(f)
+=\frac{\sum_{i=1}^n w(X_i)f(X_i)}
+{\sum_{i=1}^n w(X_i)}.
+\end{equation}
+
+\begin{proposition}[SIR--SNIS identity]\label{prop:snisidentity}
+For every bounded measurable \(f\),
+\begin{equation}\label{eq:snisidentity}
+\E[\widehat\Pi_n(f)]=Q_nf.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Conditional on the candidate pool,
+\[
+\E[f(Z_n)\mid X_1,\ldots,X_n]
+=\frac{\sum_iw(X_i)f(X_i)}{\sum_iw(X_i)}.
+\]
+Taking expectations proves the identity.
+\end{proof}
+
+Let
+\[
+m(s)=\E_Q[f(X)\mid W=s]
+\]
+be any version of the conditional mean. Since \(dQ_n/dQ\) and
+\(d\Pi/dQ\) depend on \(X\) only through \(W\), the conditional distribution
+of \(X\) given \(W\) is unchanged by both changes of measure.
+
+\begin{corollary}[Signed finite-sample bias]\label{cor:bias}
+If \(m\) is nondecreasing, then
+\begin{equation}\label{eq:biasup}
+\E[\widehat\Pi_1(f)]
+\le\E[\widehat\Pi_2(f)]
+\le\cdots\le\Pi f.
+\end{equation}
+If \(m\) is nonincreasing, every inequality reverses. Thus the signed bias
+contracts monotonically in either case.
+\end{corollary}
+
+\begin{proof}
+By \eqref{eq:snisidentity},
+\(\E[\widehat\Pi_n(f)]=\int m\,dG_n\), while
+\(\Pi f=\int m\,dG_\Pi\). Apply \eqref{eq:lrchain} and ordinary stochastic
+ordering.
+\end{proof}
+
+No monotonicity assumption on \(f\) itself is needed. What matters is its
+conditional mean given the weight. Conversely, no directional theorem is
+possible for arbitrary integrands, as the following calculation shows.
+
+\begin{proposition}[Two-point sharpness]\label{prop:twopoint}
+Suppose \(W=a\) with probability \(p\) and \(W=b\) with probability
+\(q=1-p\), where \(0<a<b\). Write \(m_a=m(a)\) and \(m_b=m(b)\). Then
+\begin{equation}\label{eq:twopoint}
+\E[\widehat\Pi_2(f)]-\E[\widehat\Pi_1(f)]
+=\frac{pq(b-a)(m_b-m_a)}{a+b}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The pools \((a,a)\) and \((b,b)\) contribute \(p^2m_a\) and \(q^2m_b\).
+A mixed pool has probability \(2pq\) and conditional selected mean
+\((am_a+bm_b)/(a+b)\). Subtracting \(pm_a+qm_b\) and simplifying gives
+\eqref{eq:twopoint}.
+\end{proof}
+
+For arbitrary bounded integrands, \cref{thm:tv} still has an exact minimax
+interpretation.
+
+\begin{corollary}[Worst-case bounded bias]\label{cor:minimax}
+\[
+\sup_{0\le f\le1}
+\left|\E[\widehat\Pi_n(f)]-\Pi f\right|
+=\lVert Q_n-\Pi\rVert_\TV.
+\]
+Hence the worst-case bounded SNIS bias decreases strictly with pool size when
+\(W\) is nonconstant.
+\end{corollary}
+
+\begin{proof}
+Combine \eqref{eq:snisidentity} with the variational characterization of total
+variation.
+\end{proof}
+
+\section{Random computational budgets}
+
+Let \(N_\theta\) be a positive-integer-valued random variable, independent of
+all candidates, with mass function \(p_\theta(n)\). Let
+\(\overline Q_\theta\) and \(\overline G_\theta\) denote the selected-candidate
+and selected-weight laws obtained using pool size \(N_\theta\).
+
+\begin{theorem}[MLR-ordered random pool sizes]\label{thm:randompool}
+Suppose \(p_\theta(n)\) is TP2 in \((\theta,n)\). Then
+\(\overline G_\theta\) is TP2 in \((\theta,s)\). In particular,
+\[
+\theta_1<\theta_2
+\quad\Longrightarrow\quad
+\overline G_{\theta_1}\lr\overline G_{\theta_2}\lr G_\Pi
+\]
+and
+\[
+\lVert\overline Q_{\theta_2}-\Pi\rVert_\TV
+\le
+\lVert\overline Q_{\theta_1}-\Pi\rVert_\TV.
+\]
+If \(N_\theta\to\infty\) in probability, then
+\(\overline Q_\theta\to\Pi\) in total variation.
+\end{theorem}
+
+\begin{proof}
+Relative to \(F\), the selected-weight density is
+\[
+\overline K(\theta,s)=\sum_{n\ge1}p_\theta(n)K(n,s).
+\]
+For \(\theta_1<\theta_2\) and \(s<t\), the \(2\times2\) determinant of
+\(\overline K\) is, by the Cauchy--Binet expansion, a sum over \(n<m\) of
+products
+\[
+\begin{vmatrix}
+p_{\theta_1}(n)&p_{\theta_1}(m)\\
+p_{\theta_2}(n)&p_{\theta_2}(m)
+\end{vmatrix}
+\begin{vmatrix}
+K(n,s)&K(n,t)\\
+K(m,s)&K(m,t)
+\end{vmatrix}.
+\]
+Both determinants are nonnegative, proving TP2. Also,
+\[
+\frac{d\overline Q_\theta}{d\Pi}(x)
+=\sum_{n\ge1}p_\theta(n)n\mu a_{n-1}(w(x))
+\]
+is decreasing in \(w(x)\). Its reciprocal is the likelihood ratio of the
+target to \(\overline Q_\theta\), which proves
+\(\overline G_\theta\lr G_\Pi\). The lower-Hahn-set argument from
+\cref{thm:tv}, together with the stochastic ordering in \(\theta\), proves
+total-variation monotonicity.
+
+Finally, convexity of total variation gives
+\[
+\lVert\overline Q_\theta-\Pi\rVert_\TV
+\le\sum_{n\ge1}p_\theta(n)\lVert Q_n-\Pi\rVert_\TV.
+\]
+The summands are bounded by one and tend to zero. Convergence of
+\(N_\theta\) in probability completes the proof.
+\end{proof}
+
+\begin{remark}
+The zero-truncated Poisson family is a concrete example: for
+\(0<\lambda_1<\lambda_2\), the ratio of its two mass functions is proportional
+to \((\lambda_2/\lambda_1)^n\), which is increasing in \(n\).
+\end{remark}
+
+\section{A finite-population mechanism}
+
+The stochastic-order result also has an elementary leave-one-out shadow.
+Fix deterministic weights \(w_1,\ldots,w_N>0\), put \(S=\sum_iw_i\), and
+define
+\[
+T_N(g)=\sum_{i=1}^N\frac{w_i}{S}g(w_i).
+\]
+Let \(T_{-j}(g)\) be the corresponding selected average after deleting item
+\(j\).
+
+\begin{proposition}[Exact leave-one-out increment]\label{prop:loo}
+For \(N\ge2\),
+\begin{align}
+T_N(g)-\frac1N\sum_{j=1}^NT_{-j}(g)
+&=\frac{S}{N}\operatorname{Cov}_{p}
+\left(g(W),\frac1{S-W}\right)\label{eq:loocov}\\
+&=\frac1{NS}\sum_{i<j}
+\frac{w_iw_j(g(w_i)-g(w_j))(w_i-w_j)}
+{(S-w_i)(S-w_j)},\label{eq:loopair}
+\end{align}
+where \(p_i=w_i/S\).
+\end{proposition}
+
+\begin{proof}
+For each \(j\), direct subtraction gives
+\[
+T_N(g)-T_{-j}(g)
+=\frac{w_j(g(w_j)-T_N(g))}{S-w_j}.
+\]
+Averaging over \(j\) yields \eqref{eq:loocov}. The standard pairwise
+representation of covariance gives \eqref{eq:loopair}.
+\end{proof}
+
+If \(g\) is nondecreasing, every term in \eqref{eq:loopair} is nonnegative.
+For an iid pool, the average deleted pool has the same distribution as a pool
+of size \(N-1\). Taking expectations therefore recovers ordinary stochastic
+monotonicity of the selected weight. The TP2 theorem is stronger because it
+orders the entire likelihood ratio.
+
+\section{Relation to prior work}
+
+SIR finite-pool bias and corrections were studied directly by
+\cite{SkareBolvikenHolden2003}; their results include pointwise relative-error
+analysis and adjusted resampling probabilities. Pool-size requirements for
+controlling duplicate outputs were studied by \cite{Li2007}. Recent work by
+\cite{DeligiannidisEtAl2026} gives modern SNIS bias expansions and
+total-variation rates for the selected SIR marginal, including unbounded-weight
+settings. These results motivate the present finite-sample order question but
+the statements examined do not include the TP2 chain proved here.
+
+The marginal \(Q_n\) also appears in importance-weighted variational inference.
+\cite{CremerMorrisDuvenaud2017} interpret it as an importance-weighted
+distribution, while \cite{DomkeSheldon2018} identify normalized importance
+sampling exactly with the first marginal of an augmented variational law.
+The monotone importance-weighted evidence bound of
+\cite{BurdaGrosseSalakhutdinov2016} concerns an augmented objective; it does
+not by itself imply likelihood-ratio or total-variation ordering of \(Q_n\).
+
+The selected weight is the first pick from a finite iid size-biased
+permutation. \cite{PitmanTran2015} develops structural representations and
+population limits for such permutations. The present result instead compares
+the first-pick distribution across candidate-pool sizes.
+
+The analytic method uses standard total positivity and stochastic-order tools
+\cite{Karlin1968,ShakedShanthikumar2007}. The claimed contribution is their
+application to the exact kernel \eqref{eq:kernel}, together with the strict
+total-variation and SNIS consequences, not a new general TP2 composition
+principle.
+
+\section{Limitations and open problems}
+
+\begin{enumerate}[leftmargin=2em]
+\item The likelihood-ratio order is an order on \(w(X)\). Without additional
+structure on \(\mathsf X\), it is not an order on arbitrary state-space
+coordinates.
+\item The total-variation result concerns the unconditional marginal of one
+selected candidate. Multiple resamples from one candidate pool are dependent,
+and their joint approximation error is not analyzed here.
+\item The conditional mean condition in \cref{cor:bias} is essential for a
+directional statement about one integrand. Only the worst-case bounded bias is
+monotone without it.
+\item Positivity excludes candidate pools whose total weight can vanish. An
+extension to nonnegative weights requires conditioning or an explicit fallback
+rule for all-zero pools.
+\item No distribution-free convergence rate follows from a first moment alone.
+Quantitative contraction under overlap, boundedness, or tail assumptions is
+left open.
+\item Without-replacement, stratified, residual, and systematic resampling
+schemes have different joint structures. Their one-draw marginals may coincide
+in some settings, but no general extension is asserted.
+\end{enumerate}
+
+\section{Conclusion}
+
+The finite-pool SIR marginal is not merely consistent. Its selected importance
+weight moves toward the target in monotone likelihood ratio at every increase
+in pool size. The same kernel structure forces strict total-variation
+contraction of the full selected-candidate marginal under minimal integrability
+assumptions. This supplies an exact finite-sample ordering behind the familiar
+intuition that a larger importance-resampling pool gives a better target draw.
+
+\section*{Declarations}
+
+\paragraph{Funding.}
+No external funding is declared.
+
+\paragraph{Competing interests.}
+No competing interests are declared.
+
+\paragraph{Data availability.}
+No datasets were generated or analyzed.
+
+\paragraph{Code availability.}
+The results are analytic and the proofs are self-contained. No computational
+experiment is used as evidence for the theorems.
+
+\begin{thebibliography}{99}
+
+\bibitem{BurdaGrosseSalakhutdinov2016}
+Y.~Burda, R.~Grosse, and R.~Salakhutdinov.
+Importance weighted autoencoders.
+\emph{International Conference on Learning Representations}, 2016.
+\url{https://arxiv.org/abs/1509.00519}
+
+\bibitem{CremerMorrisDuvenaud2017}
+C.~Cremer, Q.~Morris, and D.~Duvenaud.
+Reinterpreting importance-weighted autoencoders.
+arXiv:1704.02916, 2017.
+\url{https://arxiv.org/abs/1704.02916}
+
+\bibitem{DeligiannidisEtAl2026}
+G.~Deligiannidis, P.~E.~Jacob, A.~Khribch, and G.~Wang.
+On importance sampling and independent Metropolis--Hastings with an unbounded
+weight function.
+arXiv:2411.09514, version 3, 2026.
+\url{https://arxiv.org/abs/2411.09514}
+
+\bibitem{DomkeSheldon2018}
+J.~Domke and D.~Sheldon.
+Importance weighting and variational inference.
+\emph{Advances in Neural Information Processing Systems}, 31, 2018.
+\url{https://proceedings.neurips.cc/paper/2018/hash/25db67c5657914454081c6a18e93d6dd-Abstract.html}
+
+\bibitem{Karlin1968}
+S.~Karlin.
+\emph{Total Positivity}.
+Stanford University Press, 1968.
+
+\bibitem{Li2007}
+K.-H.~Li.
+Pool size selection for the sampling/importance resampling algorithm.
+\emph{Statistica Sinica}, 17:895--907, 2007.
+\url{https://www3.stat.sinica.edu.tw/statistica/j17n3/j17n34/j17n34.html}
+
+\bibitem{PitmanTran2015}
+J.~Pitman and N.~M.~Tran.
+Size-biased permutation of a finite sequence with independent and identically
+distributed terms.
+\emph{Bernoulli}, 21(4):2484--2512, 2015.
+\url{https://doi.org/10.3150/14-BEJ652}
+
+\bibitem{ShakedShanthikumar2007}
+M.~Shaked and J.~G.~Shanthikumar.
+\emph{Stochastic Orders}.
+Springer, 2007.
+\url{https://doi.org/10.1007/978-0-387-34675-5}
+
+\bibitem{SkareBolvikenHolden2003}
+\O.~Skare, E.~B\o lviken, and L.~Holden.
+Improved sampling-importance resampling and reduced bias importance sampling.
+\emph{Scandinavian Journal of Statistics}, 30(4):719--737, 2003.
+\url{https://doi.org/10.1111/1467-9469.00360}
+
+\end{thebibliography}
+
+\end{document}

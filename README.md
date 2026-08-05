@@ -3,6 +3,10 @@
 This repository develops an exact finite-sample ordering theorem for
 sampling-importance resampling (SIR).
 
+**Start here:** [HANDOFF.md](HANDOFF.md) records the complete research state,
+defensible claim, validation limits, venue strategy, likely referee objections,
+and exact next-session sequence.
+
 Let \(Q\) be a proposal distribution, let \(w>0\) be an integrable importance
 weight, and define
 
@@ -48,6 +52,7 @@ exact comparison of every consecutive finite pool size. It also gives:
 
 - [finite_pool_importance_resampling.tex](finite_pool_importance_resampling.tex):
   manuscript source and complete proofs.
+- [HANDOFF.md](HANDOFF.md): durable session closeout and publication path.
 - [novelty_review.md](novelty_review.md): closest-result comparison, search
   record, and deliberately narrow novelty claim.
 - [verification/proof_audit.md](verification/proof_audit.md): proof
@@ -64,6 +69,10 @@ The theorem package has received a static line-by-line proof audit and a
 targeted open-web novelty search. The mathematical claims do not depend on
 simulation. Independent expert proof review and full database searches remain
 required before submission. Novelty or publication is not certified.
+
+The current recommended journal target, after those gates, is *Monte Carlo
+Methods and Applications*. See [HANDOFF.md](HANDOFF.md) for the fit analysis
+and fallback venues.
 
 The repository intentionally does not track a PDF until the source has passed
 an unconstrained LaTeX build and rendered-page inspection. The future build

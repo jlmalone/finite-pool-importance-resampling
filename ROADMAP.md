@@ -1,5 +1,9 @@
 # Roadmap to submission
 
+The ordered execution plan, venue recommendation, referee-risk analysis, and
+definition of done are maintained in [HANDOFF.md](HANDOFF.md). This checklist
+is the compact gate view.
+
 ## Required gates
 
 - [ ] Independent line-by-line audit of the TP2 covariance argument.
@@ -11,6 +15,9 @@
 - [ ] Scopus or Web of Science search for SIR pool-size stochastic ordering.
 - [ ] LaTeX build and rendered-page inspection.
 - [ ] Journal-format and reference-metadata check.
+- [ ] Record the independent review and novelty-search outcomes in the repo.
+- [ ] Post the preprint only after proof, novelty, and render gates pass.
+- [ ] Submit to the selected journal and record the exact submission state.
 
 ## Optional strengthening
 

@@ -7,9 +7,7 @@ repository is:
 
 <https://github.com/jlmalone/finite-pool-importance-resampling>
 
-The local canonical checkout is:
-
-/Users/joseph.malone/IdeaProjects/finite-pool-importance-resampling
+Use your local checkout of `finite-pool-importance-resampling`.
 
 The canonical branch is master.
 
